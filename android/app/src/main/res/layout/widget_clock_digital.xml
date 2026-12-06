@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Big thin digital clock with the date under it, iOS StandBy style. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical">
+    <TextClock
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-thin"
+        android:format12Hour="h:mm"
+        android:format24Hour="HH:mm"
+        android:includeFontPadding="false"
+        android:shadowColor="#59000000"
+        android:shadowRadius="10"
+        android:textColor="#FFFFFFFF"
+        android:textSize="84sp" />
+    <TextClock
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:format12Hour="EEEE d MMMM"
+        android:format24Hour="EEEE d MMMM"
+        android:includeFontPadding="false"
+        android:shadowColor="#59000000"
+        android:shadowRadius="10"
+        android:textColor="#D9FFFFFF"
+        android:textSize="15sp"
+        android:layout_marginTop="4dp" />
+</LinearLayout>

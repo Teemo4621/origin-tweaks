@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'l10n/gen/app_localizations.dart';
+import 'screens/automation_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/island_screen.dart';
 import 'screens/profiles_screen.dart';
 import 'screens/setup_screen.dart';
+import 'screens/widgets_screen.dart';
 import 'native/update_controller.dart';
 import 'theme.dart';
 
@@ -67,6 +70,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _refresh.value++;
   }
 
+  // Setup is a one-time job, so it lives behind the home header instead of taking a tab.
+  void _openSetup() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => Scaffold(appBar: AppBar(), body: SetupScreen(refresh: _refresh)),
+      ));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -76,14 +84,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         child: IndexedStack(
           index: _index,
           children: [
-            HomeScreen(refresh: _refresh, onOpenSetup: () => _select(2)),
+            HomeScreen(refresh: _refresh, onOpenSetup: _openSetup),
             ProfilesScreen(refresh: _refresh),
-            SetupScreen(refresh: _refresh),
+            IslandScreen(refresh: _refresh),
+            WidgetsScreen(refresh: _refresh),
+            AutomationScreen(refresh: _refresh),
           ],
         ),
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Palette.line))),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Palette.surface))),
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: _select,
@@ -99,9 +109,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               label: l10n.navProfiles,
             ),
             NavigationDestination(
-              icon: const Icon(Icons.tune_outlined),
-              selectedIcon: const Icon(Icons.tune),
-              label: l10n.navSetup,
+              icon: const Icon(Icons.panorama_wide_angle_outlined),
+              selectedIcon: const Icon(Icons.panorama_wide_angle),
+              label: l10n.navIsland,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.widgets_outlined),
+              selectedIcon: const Icon(Icons.widgets),
+              label: l10n.navWidgets,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.auto_awesome_outlined),
+              selectedIcon: const Icon(Icons.auto_awesome),
+              label: l10n.navAuto,
             ),
           ],
         ),

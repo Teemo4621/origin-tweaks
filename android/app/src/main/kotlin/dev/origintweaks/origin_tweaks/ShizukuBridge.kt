@@ -187,6 +187,17 @@ object ShizukuBridge {
         ForegroundApp.hasUsageAccess(appContext)
     }
 
+    /** Grants the widget ticker notification access, which sideloaded apps can't get in Settings. */
+    fun grantWidgetTicker(onDone: (Boolean) -> Unit) = callBoolean(onDone) {
+        it.allowNotificationListener(WidgetTicker.component(appContext).flattenToString())
+        WidgetTicker.isGranted(appContext)
+    }
+
+    /** Starts an activity as the shell, which may launch from the background. */
+    fun startActivity(component: String, onDone: (Boolean) -> Unit) = callBoolean(onDone) { it.startActivity(component) }
+
+    fun setDnd(on: Boolean) = callBoolean({}) { it.setDnd(on) }
+
     private fun callBoolean(onDone: (Boolean) -> Unit, call: (IShellService) -> Boolean) {
         use { shell ->
             val ok = shell != null && runCatching { call(shell) }.getOrDefault(false)
@@ -234,7 +245,7 @@ object ShizukuBridge {
             .daemon(false)
             .processNameSuffix("shell")
             .debuggable(debuggable)
-            .version(7)
+            .version(8)
     }
 
     private fun isShizukuInstalled(): Boolean = try {

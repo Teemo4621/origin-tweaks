@@ -154,6 +154,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
           delegate: _SearchHeader(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
                   height: 48,
@@ -163,7 +164,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                     style: const TextStyle(fontSize: 15),
                     decoration: InputDecoration(
                       hintText: l10n.searchAppsHint,
-                      hintStyle: const TextStyle(color: Color(0xFF8C9299)),
+                      hintStyle: const TextStyle(color: Palette.muted),
                       prefixIcon: const Icon(Icons.search, size: 20, color: Palette.muted),
                       suffixIcon: _query.isEmpty
                           ? null
@@ -179,16 +180,16 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                       fillColor: Palette.surface,
                       contentPadding: EdgeInsets.zero,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Palette.line),
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Palette.line),
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Palette.accent),
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: const BorderSide(color: Palette.dim),
                       ),
                     ),
                   ),
@@ -197,6 +198,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       _FilterChip(
                         label: l10n.filterGames,
@@ -359,8 +361,7 @@ class _AppList extends StatelessWidget {
       sliver: DecoratedSliver(
         decoration: BoxDecoration(
           color: Palette.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Palette.line),
+          borderRadius: BorderRadius.circular(24),
         ),
         sliver: SliverList.builder(
           itemCount: apps.length,
@@ -376,25 +377,14 @@ class _AppList extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
                     child: Row(
                       children: [
-                        _AppIcon(packageName: app.packageName),
+                        AppIcon(packageName: app.packageName),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                app.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-                              ),
-                              Text(
-                                app.packageName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.mono.copyWith(fontSize: 11, color: Palette.muted),
-                              ),
-                            ],
+                          child: Text(
+                            app.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -430,7 +420,7 @@ class _PresetMenu extends StatelessWidget {
     final label = value?.label(l10n) ?? l10n.profileNotSet;
 
     Widget item(Preset? preset) => MenuItemButton(
-          leadingIcon: Icon(value == preset ? Icons.check : null, size: 18, color: Palette.accent),
+          leadingIcon: Icon(value == preset ? Icons.check : null, size: 18, color: Palette.text),
           onPressed: () => onSelected(preset),
           child: Text(preset?.label(l10n) ?? l10n.profileNotSet),
         );
@@ -445,30 +435,27 @@ class _PresetMenu extends StatelessWidget {
         label: l10n.presetFor(app, label),
         excludeSemantics: true,
         child: Material(
-          color: set ? Palette.accentSoft : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: set ? Palette.accentLine : Palette.line),
-          ),
+          color: set ? Palette.text : Palette.raised,
+          shape: const StadiumBorder(),
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            customBorder: const StadiumBorder(),
             onTap: () => controller.isOpen ? controller.close() : controller.open(),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40, minWidth: 80),
+              constraints: const BoxConstraints(minHeight: 40, minWidth: 84),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 6, 0),
+                padding: const EdgeInsets.fromLTRB(14, 0, 8, 0),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      label,
-                      style: AppText.heading.copyWith(
-                        fontSize: 14,
-                        color: set ? Palette.accent : Palette.textSoft,
+                    if (value?.fps case final fps?)
+                      Text('$fps', style: AppText.dot.copyWith(fontSize: 22, height: 1, color: Palette.ground))
+                    else
+                      Text(
+                        label,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: set ? Palette.ground : Palette.muted),
                       ),
-                    ),
-                    Icon(Icons.arrow_drop_down, size: 20, color: set ? Palette.accent : Palette.muted),
+                    Icon(Icons.expand_more, size: 18, color: set ? Palette.ground : Palette.dim),
                   ],
                 ),
               ),
@@ -510,15 +497,16 @@ class _Placeholder extends StatelessWidget {
   }
 }
 
-class _AppIcon extends StatelessWidget {
-  const _AppIcon({required this.packageName});
+class AppIcon extends StatelessWidget {
+  const AppIcon({super.key, required this.packageName, this.size = 42});
 
   final String packageName;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
-      dimension: 42,
+      dimension: size,
       child: FutureBuilder<Uint8List?>(
         future: NativeBridge.appIcon(packageName),
         builder: (context, snapshot) {
@@ -527,7 +515,11 @@ class _AppIcon extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             child: bytes == null
                 ? Icon(Icons.android, key: const ValueKey(false), color: Theme.of(context).colorScheme.outline)
-                : Image.memory(bytes, key: const ValueKey(true), gaplessPlayback: true),
+                : ClipRRect(
+                    key: const ValueKey(true),
+                    borderRadius: BorderRadius.circular(size * 0.28),
+                    child: Image.memory(bytes, gaplessPlayback: true),
+                  ),
           );
         },
       ),

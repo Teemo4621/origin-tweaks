@@ -1,6 +1,9 @@
 package dev.origintweaks.origin_tweaks
 
 import android.Manifest
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -29,6 +32,8 @@ class MainActivity : FlutterActivity() {
         ShizukuBridge.init(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler(::onMethodCall)
         ProfileService.sync(this)
+        IslandService.sync(this)
+        AutomationService.sync(this)
     }
 
     private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -103,6 +108,61 @@ class MainActivity : FlutterActivity() {
                 ProfileService.sync(this)
                 result.success(true)
             }
+            "getIsland" -> result.success(
+                IslandService.FEATURES.associateWith { store.islandEnabled(it) } +
+                    ("vivo" to (Build.BRAND.contains("vivo", true) || Build.BRAND.contains("iqoo", true))),
+            )
+            "setIsland" -> {
+                val key = call.argument<String>("key")
+                if (key !in IslandService.FEATURES) return result.error("bad_key", "Unknown island feature", null)
+                val enabled = call.argument<Boolean>("enabled") == true
+                store.setIslandEnabled(key!!, enabled)
+                if (enabled) requestNotificationPermission()
+                IslandService.sync(this)
+                result.success(true)
+            }
+            "testIsland" -> {
+                requestNotificationPermission()
+                IslandService.test(this, call.argument<String>("key"))
+                result.success(true)
+            }
+            "getAutomations" -> result.success(store.automations)
+            "setAutomations" -> {
+                store.automations = call.argument<String>("json") ?: ""
+                if (store.automations.isNotEmpty()) requestNotificationPermission()
+                AutomationService.sync(this)
+                result.success(true)
+            }
+            "widgetAccess" -> result.success(WidgetTicker.isGranted(this))
+            "grantWidgetAccess" -> ShizukuBridge.grantWidgetTicker { granted ->
+                if (granted) WidgetViews.updateAll(this)
+                result.success(granted)
+            }
+            "openWidgetAccessSettings" -> result.success(
+                launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, WidgetTicker.component(this).flattenToString())) ||
+                    launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)),
+            )
+            "listWidgets" -> result.success(WidgetViews.placed(this))
+            "widgetPreview" -> {
+                val kind = call.argument<String>("kind") ?: "clock"
+                val style = WidgetStyle.fromMap(call.argument<Map<String, Any?>>("style"), WidgetStyle("split"))
+                val width = call.argument<Int>("width") ?: 320
+                val height = call.argument<Int>("height") ?: 160
+                background(result) { WidgetViews.preview(applicationContext, kind, style, width, height) }
+            }
+            "saveWidget" -> {
+                val id = call.argument<Int>("id") ?: -1
+                val provider = WidgetViews.providerOf(id, this)
+                if (provider == null) {
+                    result.success(false)
+                } else {
+                    WidgetStore.set(this, id, WidgetStyle.fromMap(call.argument<Map<String, Any?>>("style"), WidgetViews.kindOf(provider).default))
+                    WidgetViews.update(this, AppWidgetManager.getInstance(this), id, provider)
+                    result.success(true)
+                }
+            }
+            "pinWidget" -> result.success(pinWidget(call.argument<String>("provider"), call.argument<Map<String, Any?>>("style")))
             "hasUsageAccess" -> result.success(ForegroundApp.hasUsageAccess(this))
             "grantUsageAccess" -> ShizukuBridge.grantUsageStats { result.success(it) }
             "openUsageAccessSettings" -> result.success(
@@ -118,6 +178,23 @@ class MainActivity : FlutterActivity() {
             )
             else -> result.notImplemented()
         }
+    }
+
+    /** Asks the launcher to place a widget; the chosen style is saved once it lands. */
+    private fun pinWidget(providerName: String?, style: Map<String, Any?>?): Boolean {
+        val provider = WidgetViews.KINDS.keys.firstOrNull { it.simpleName == providerName } ?: return false
+        val manager = getSystemService(AppWidgetManager::class.java)
+        if (!manager.isRequestPinAppWidgetSupported) return false
+        val chosen = WidgetStyle.fromMap(style, WidgetViews.kindOf(provider).default)
+        val callback = PendingIntent.getBroadcast(
+            this, provider.name.hashCode(),
+            Intent(this, WidgetPinnedReceiver::class.java)
+                .putExtra(WidgetPinnedReceiver.EXTRA_PROVIDER, provider.name)
+                .putExtra(WidgetPinnedReceiver.EXTRA_STYLE, chosen.encode()),
+            // Mutable: the launcher adds the new widget's id to it.
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return manager.requestPinAppWidget(ComponentName(this, provider), null, callback)
     }
 
     private fun installUpdate(result: MethodChannel.Result) {

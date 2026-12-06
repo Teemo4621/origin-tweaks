@@ -1,36 +1,55 @@
 import 'package:flutter/material.dart';
 
+/// Monochrome on true black; red is the only color and marks what is live.
 abstract final class Palette {
-  static const ground = Color(0xFF0E0F11);
-  static const surface = Color(0xFF16181B);
-  static const raised = Color(0xFF1D2024);
-  static const nav = Color(0xFF121316);
-  static const line = Color(0xFF2A2D32);
-  static const text = Color(0xFFECEDEF);
-  static const textSoft = Color(0xFFC9CDD2);
-  static const muted = Color(0xFFA0A6AD);
-  static const accent = Color(0xFFF3A93C);
-  static const onAccent = Color(0xFF1B1203);
-  static const onAccentSoft = Color(0xFF3A2806);
-  static const accentSoft = Color(0xFF2B2113);
-  static const accentLine = Color(0xFF5C4419);
-  static const heat = Color(0xFFFF8A65);
-  static const heatSoft = Color(0xFF24140F);
-  static const heatTile = Color(0xFF2A1A14);
-  static const heatLine = Color(0xFF5A2E22);
-  static const heatText = Color(0xFFFFB59E);
+  static const ground = Color(0xFF000000);
+  static const surface = Color(0xFF141414);
+  static const raised = Color(0xFF1F1F1F);
+  static const nav = Color(0xFF000000);
+  static const line = Color(0xFF262626);
+  static const text = Color(0xFFF5F5F5);
+  static const textSoft = Color(0xFFCFCFCF);
+  static const muted = Color(0xFF8C8C8C);
+  static const dim = Color(0xFF5C5C5C);
+  static const accent = Color(0xFFFF4433);
+  static const onAccent = Color(0xFF000000);
+  static const onAccentSoft = Color(0xFF3D0A05);
+  static const accentSoft = Color(0xFF2A0E0B);
+  static const accentLine = Color(0xFF5E1B14);
+  // Warnings are amber so they never read as the red "on" state.
+  static const heat = Color(0xFFFFB020);
+  static const heatSoft = Color(0xFF1F1606);
+  static const heatTile = Color(0xFF2A1E08);
+  static const heatLine = Color(0xFF5A420F);
+  static const heatText = Color(0xFFFFD27A);
 }
 
 abstract final class Fonts {
-  static const display = 'BaiJamjuree';
   static const body = 'IBMPlexSansThai';
   static const mono = 'IBMPlexMono';
+
+  /// Dot-matrix, Latin digits only: numbers and short Latin labels.
+  static const dot = 'Doto';
 }
 
 abstract final class AppText {
-  static const display = TextStyle(fontFamily: Fonts.display, fontWeight: FontWeight.w700, color: Palette.text);
-  static const heading = TextStyle(fontFamily: Fonts.display, fontWeight: FontWeight.w600, color: Palette.text);
+  static const display = TextStyle(fontFamily: Fonts.body, fontWeight: FontWeight.w600, color: Palette.text);
+  static const heading = TextStyle(fontFamily: Fonts.body, fontWeight: FontWeight.w600, color: Palette.text);
   static const mono = TextStyle(fontFamily: Fonts.mono, color: Palette.textSoft);
+  static const dot = TextStyle(
+    fontFamily: Fonts.dot,
+    color: Palette.text,
+    fontVariations: [FontVariation('wght', 900), FontVariation('ROND', 100)],
+  );
+
+  /// Small spaced caption above a section, like a label on hardware.
+  static const label = TextStyle(
+    fontFamily: Fonts.mono,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 1.6,
+    color: Palette.muted,
+  );
 }
 
 ThemeData buildTheme() {
@@ -68,28 +87,31 @@ ThemeData buildTheme() {
   );
 
   final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: Fonts.body);
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+  const shape = StadiumBorder();
 
   return base.copyWith(
     scaffoldBackgroundColor: Palette.ground,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Palette.ground,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
     textTheme: base.textTheme.apply(bodyColor: Palette.text, displayColor: Palette.text),
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
       color: Palette.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Palette.line),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
     ),
     dividerTheme: const DividerThemeData(color: Palette.line, thickness: 1, space: 1),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 52),
-        backgroundColor: Palette.accent,
-        foregroundColor: Palette.onAccent,
-        disabledBackgroundColor: Palette.line,
+        backgroundColor: Palette.text,
+        foregroundColor: Palette.ground,
+        disabledBackgroundColor: Palette.raised,
         disabledForegroundColor: Palette.muted,
         textStyle: const TextStyle(fontFamily: Fonts.body, fontSize: 16, fontWeight: FontWeight.w600),
         shape: shape,
@@ -107,47 +129,45 @@ ThemeData buildTheme() {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(0, 44),
-        foregroundColor: Palette.accent,
+        foregroundColor: Palette.text,
         textStyle: const TextStyle(fontFamily: Fonts.body, fontSize: 14, fontWeight: FontWeight.w600),
       ),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) return Palette.line;
-        return states.contains(WidgetState.selected) ? Palette.onAccent : Palette.muted;
+        return states.contains(WidgetState.selected) ? Palette.text : Palette.dim;
       }),
       trackColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) return Palette.raised;
-        return states.contains(WidgetState.selected) ? Palette.accent : Palette.line;
+        return states.contains(WidgetState.selected) ? Palette.accent : Palette.raised;
       }),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: Palette.text,
-      contentTextStyle: const TextStyle(fontFamily: Fonts.body, fontSize: 14, color: Palette.ground),
-      actionTextColor: Palette.onAccentSoft,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      backgroundColor: Palette.raised,
+      contentTextStyle: const TextStyle(fontFamily: Fonts.body, fontSize: 14, color: Palette.text),
+      actionTextColor: Palette.accent,
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      height: 68,
+      height: 64,
       elevation: 0,
       backgroundColor: Palette.nav,
       surfaceTintColor: Colors.transparent,
       indicatorColor: Colors.transparent,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          size: 24,
-          color: states.contains(WidgetState.selected) ? Palette.accent : Palette.muted,
-        ),
+        (states) => IconThemeData(size: 24, color: states.contains(WidgetState.selected) ? Palette.text : Palette.dim),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontFamily: Fonts.body,
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
-          color: states.contains(WidgetState.selected) ? Palette.accent : Palette.muted,
+          color: states.contains(WidgetState.selected) ? Palette.text : Palette.dim,
         ),
       ),
     ),
@@ -155,8 +175,8 @@ ThemeData buildTheme() {
       backgroundColor: Palette.surface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      dragHandleColor: Color(0xFF3A3E44),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      dragHandleColor: Palette.dim,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     ),
     menuTheme: const MenuThemeData(
       style: MenuStyle(

@@ -32,7 +32,7 @@ void main() {
 
     testWidgets('off shows the off label, no range and an empty meter', (tester) async {
       await tester.pumpWidget(inScaffold(const StatusHero(current: CurrentSetting(), loaded: true, busy: false)));
-      expect(find.text('ปิด'), findsOneWidget);
+      expect(find.text('OFF'), findsOneWidget);
       expect(find.textContaining('→'), findsNothing);
       expect(tester.widget<SegmentMeter>(find.byType(SegmentMeter)).filled, 0);
       expect(find.text(l10nTh().heroOffCaption), findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
 
     testWidgets('loading shows a dash and busy shows a progress bar', (tester) async {
       await tester.pumpWidget(inScaffold(const StatusHero(current: CurrentSetting(), loaded: false, busy: true)));
-      expect(find.text('—'), findsOneWidget);
+      expect(find.text('---'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
     });
 
@@ -450,7 +450,7 @@ void main() {
     });
 
     testWidgets('segment meter fills the requested count', (tester) async {
-      await tester.pumpWidget(inScaffold(const SegmentMeter(filled: 2, count: 3)));
+      await tester.pumpWidget(inScaffold(const SegmentMeter(filled: 2, count: 3, perStep: 1)));
       await tester.pumpAndSettle();
       final colors = tester
           .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))

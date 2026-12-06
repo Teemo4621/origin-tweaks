@@ -12,4 +12,10 @@ interface IShellService {
     boolean whitelistDoze(String packageName) = 4;
 
     String setFixedPerformance(boolean enabled) = 5;
+
+    boolean allowNotificationListener(String component) = 6;
+
+    boolean startActivity(String component) = 7;
+
+    boolean setDnd(boolean on) = 8;
 }

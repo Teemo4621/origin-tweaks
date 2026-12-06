@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 
+import '../models/automation.dart';
 import '../models/preset.dart';
+import '../models/widget_look.dart';
 
 enum ShizukuState {
   notInstalled,
@@ -189,6 +191,42 @@ class NativeBridge {
 
   static Future<SetupStatus> autoSetup() async =>
       SetupStatus.fromMap(await _channel.invokeMapMethod<String, Object?>('autoSetup') ?? const {});
+
+  static Future<Map<String, bool>> island() async =>
+      (await _channel.invokeMapMethod<String, bool>('getIsland')) ?? const {};
+
+  static Future<void> setIsland(String key, bool enabled) =>
+      _channel.invokeMethod('setIsland', {'key': key, 'enabled': enabled});
+
+  static Future<void> testIsland(String key) => _channel.invokeMethod('testIsland', {'key': key});
+
+  static Future<List<Automation>> automations() async =>
+      Automation.decodeAll(await _channel.invokeMethod<String>('getAutomations'));
+
+  static Future<void> setAutomations(List<Automation> all) =>
+      _channel.invokeMethod('setAutomations', {'json': Automation.encodeAll(all)});
+
+  static Future<bool> widgetAccess() async => await _channel.invokeMethod<bool>('widgetAccess') ?? false;
+
+  /// Grants the widget ticker its notification access through Shizuku.
+  static Future<bool> grantWidgetAccess() async => await _channel.invokeMethod<bool>('grantWidgetAccess') ?? false;
+
+  static Future<bool> openWidgetAccessSettings() async =>
+      await _channel.invokeMethod<bool>('openWidgetAccessSettings') ?? false;
+
+  static Future<List<PlacedWidget>> listWidgets() async =>
+      (await _channel.invokeListMethod<Map<Object?, Object?>>('listWidgets') ?? const []).map(PlacedWidget.fromMap).toList();
+
+  /// The widget as the launcher would draw it, as PNG bytes.
+  static Future<Uint8List?> widgetPreview(String kind, WidgetLook look, int width, int height) =>
+      _channel.invokeMethod<Uint8List>('widgetPreview', {'kind': kind, 'style': look.toMap(), 'width': width, 'height': height});
+
+  static Future<bool> saveWidget(int id, WidgetLook look) async =>
+      await _channel.invokeMethod<bool>('saveWidget', {'id': id, 'style': look.toMap()}) ?? false;
+
+  /// Asks the launcher to place a widget. False when the launcher can't pin.
+  static Future<bool> pinWidget(String provider, WidgetLook look) async =>
+      await _channel.invokeMethod<bool>('pinWidget', {'provider': provider, 'style': look.toMap()}) ?? false;
 
   static Future<Preset> manualPreset() async =>
       Preset.fromId(await _channel.invokeMethod<String>('getManualPreset')) ?? Preset.off;

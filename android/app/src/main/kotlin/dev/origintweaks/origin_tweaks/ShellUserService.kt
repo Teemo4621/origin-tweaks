@@ -47,6 +47,19 @@ class ShellUserService : IShellService.Stub() {
         return run(CMD, "deviceidle", "whitelist", "+$packageName") != null
     }
 
+    override fun allowNotificationListener(component: String?): Boolean {
+        if (component == null || component.count { it == '/' } != 1 || !isValidPackage(component.substringBefore('/'))) return false
+        return run(CMD, "notification", "allow_listener", component) != null
+    }
+
+    override fun startActivity(component: String?): Boolean {
+        if (component == null || component.count { it == '/' } != 1 || !isValidPackage(component.substringBefore('/'))) return false
+        if (!CLASS_PATTERN.matches(component.substringAfter('/'))) return false
+        return run(AM, "start", "-n", component) != null
+    }
+
+    override fun setDnd(on: Boolean): Boolean = run(CMD, "notification", "set_dnd", if (on) "on" else "off") != null
+
     override fun setFixedPerformance(enabled: Boolean): String? =
         run(CMD, "power", "set-fixed-performance-mode-enabled", enabled.toString())
 
@@ -73,6 +86,8 @@ class ShellUserService : IShellService.Stub() {
         private const val PM = "/system/bin/pm"
         private const val APPOPS = "/system/bin/appops"
         private const val CMD = "/system/bin/cmd"
+        private const val AM = "/system/bin/am"
+        private val CLASS_PATTERN = Regex("""^\.?[A-Za-z0-9_$]+(\.[A-Za-z0-9_$]+)*$""")
         private val PACKAGE_PATTERN = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
 
         fun isValidPackage(name: String?): Boolean = name != null && PACKAGE_PATTERN.matches(name)

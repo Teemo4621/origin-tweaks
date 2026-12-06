@@ -31,8 +31,7 @@ class PresetSelector extends StatelessWidget {
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: Palette.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Palette.line),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
             children: [
@@ -72,8 +71,8 @@ class _Segment extends StatelessWidget {
       _ when preset.tested => l10n.badgeTested,
       _ => l10n.badgeUntested,
     };
-    final ink = selected ? Palette.onAccent : Palette.text;
-    final captionInk = selected ? Palette.onAccentSoft : Palette.muted;
+    final ink = selected ? Palette.ground : Palette.text;
+    final captionInk = selected ? const Color(0xFF555555) : Palette.dim;
 
     return Semantics(
       button: true,
@@ -87,23 +86,23 @@ class _Segment extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
-          color: selected ? Palette.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? Palette.text : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             onTap: onTap,
             child: SizedBox(
-              height: 56,
+              height: 64,
               child: Center(
                 child: pending
                     ? SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2,
-                          color: selected ? Palette.onAccent : Palette.accent,
+                          color: selected ? Palette.ground : Palette.text,
                         ),
                       )
                     : Column(
@@ -114,12 +113,7 @@ class _Segment extends StatelessWidget {
                             maxLines: 1,
                             style: fps == null
                                 ? TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: selected ? ink : Palette.textSoft)
-                                : AppText.heading.copyWith(
-                                    fontSize: 18,
-                                    height: 1.2,
-                                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                                    color: ink,
-                                  ),
+                                : AppText.dot.copyWith(fontSize: 30, height: 1.05, color: ink),
                           ),
                           if (caption != null)
                             Text(

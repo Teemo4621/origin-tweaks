@@ -125,7 +125,22 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           ScreenHeader(
             title: l10n.appTitle,
-            trailing: StatusChip(label: ready ? l10n.statusReady : l10n.statusNotReady, active: ready),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StatusChip(
+                  label: ready ? l10n.statusReady : l10n.statusNotReady,
+                  active: ready,
+                  onTap: widget.onOpenSetup,
+                ),
+                if (widget.onOpenSetup != null)
+                  IconButton(
+                    tooltip: l10n.navSetup,
+                    onPressed: widget.onOpenSetup,
+                    icon: const Icon(Icons.settings_outlined, color: Palette.textSoft),
+                  ),
+              ],
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -223,7 +238,7 @@ class _TileHint extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: Palette.accent),
+          Icon(icon, size: 18, color: Palette.muted),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 14, color: Palette.muted))),
         ],

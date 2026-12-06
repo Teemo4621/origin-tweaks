@@ -25,13 +25,13 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    # Fonts the home-screen widgets draw with (native side, not Flutter UI). OFL, licenses alongside.
+    - assets/widget_fonts/
   fonts:
-    - family: BaiJamjuree
+    - family: Doto
       fonts:
-        - asset: assets/fonts/BaiJamjuree-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/BaiJamjuree-Bold.ttf
-          weight: 700
+        - asset: assets/fonts/Doto.ttf
     - family: IBMPlexSansThai
       fonts:
         - asset: assets/fonts/IBMPlexSansThai-Regular.ttf

@@ -52,6 +52,19 @@ class ProfileStore(context: Context) {
     fun setSavedTweak(tweak: Tweaks.Tweak, values: Map<String, String>?) =
         prefs.edit().putString(tweak.savedPref, values?.let { encodeValues(it) }).apply()
 
+    fun islandEnabled(feature: String) = prefs.getBoolean("island_$feature", false)
+
+    fun setIslandEnabled(feature: String, enabled: Boolean) =
+        prefs.edit().putBoolean("island_$feature", enabled).apply()
+
+    /** Automation rules as the JSON list the Flutter screen writes; the app is its only writer. */
+    var automations: String
+        get() = prefs.getString(KEY_AUTOMATIONS, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_AUTOMATIONS, value).apply()
+
+    val islandNeedsService: Boolean
+        get() = IslandService.FEATURES.any(::islandEnabled)
+
     val needsService: Boolean
         get() = profileServiceEnabled || manualPreset.enabled ||
             Tweaks.ALL.any { it.keepApplied && isTweakEnabled(it) }
@@ -64,6 +77,7 @@ class ProfileStore(context: Context) {
         private const val KEY_SAVED_SETTINGS = "saved_settings"
         private const val KEY_SUPER_RES_LEVEL = "super_res_level"
         private const val KEY_SAVED_SUPER_RES = "saved_super_res"
+        private const val KEY_AUTOMATIONS = "automations"
 
         fun encodeValues(values: Map<String, String>): String =
             values.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" }

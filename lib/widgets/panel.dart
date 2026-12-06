@@ -8,8 +8,8 @@ class Panel extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.color = Palette.surface,
-    this.borderColor = Palette.line,
-    this.radius = 20,
+    this.borderColor = Colors.transparent,
+    this.radius = 24,
   });
 
   final Widget child;
@@ -45,7 +45,7 @@ class ScreenHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
       child: Row(
         children: [
           Expanded(
@@ -54,11 +54,11 @@ class ScreenHeader extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(title, style: AppText.heading.copyWith(fontSize: 24, height: 1.25)),
+                  child: Text(title, style: AppText.display.copyWith(fontSize: 30, height: 1.2, letterSpacing: -0.5)),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(subtitle!, style: const TextStyle(fontSize: 13, color: Palette.muted)),
+                  const SizedBox(height: 4),
+                  Text(subtitle!, style: const TextStyle(fontSize: 14, height: 1.45, color: Palette.muted)),
                 ],
               ],
             ),
@@ -79,7 +79,7 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -87,10 +87,13 @@ class SectionLabel extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(label, style: AppText.heading.copyWith(fontSize: 17)),
+              child: Text(
+                label,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Palette.muted),
+              ),
             ),
           ),
-          if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 13, color: Palette.muted)),
+          if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 12, color: Palette.dim)),
         ],
       ),
     );
@@ -98,67 +101,64 @@ class SectionLabel extends StatelessWidget {
 }
 
 class StatusChip extends StatelessWidget {
-  const StatusChip({super.key, required this.label, required this.active});
+  const StatusChip({super.key, required this.label, required this.active, this.onTap});
 
   final String label;
   final bool active;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Palette.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Palette.line),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: active ? Palette.accent : null,
-              border: active ? null : Border.all(color: Palette.muted, width: 1.5),
-            ),
+    return Material(
+      shape: const StadiumBorder(side: BorderSide(color: Palette.line)),
+      color: Colors.transparent,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: active ? Palette.text : Palette.dim),
+              ),
+              const SizedBox(width: 8),
+              Text(label, style: const TextStyle(fontSize: 13, color: Palette.textSoft)),
+            ],
           ),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 13, color: Palette.textSoft)),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// A row of dots, [filled] of [count] steps lit. Each step is [perStep] dots.
 class SegmentMeter extends StatelessWidget {
-  const SegmentMeter({super.key, required this.filled, this.count = 4, this.height = 6});
+  const SegmentMeter({super.key, required this.filled, this.count = 4, this.height = 6, this.perStep = 6});
 
   final int filled;
   final int count;
   final double height;
+  final int perStep;
 
   @override
   Widget build(BuildContext context) {
+    final lit = filled * perStep;
     return ExcludeSemantics(
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (var i = 0; i < count; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
-            Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                height: height,
-                decoration: BoxDecoration(
-                  color: i < filled ? Palette.accent : Palette.line,
-                  borderRadius: BorderRadius.circular(height / 2),
-                ),
-              ),
+          for (var i = 0; i < count * perStep; i++)
+            AnimatedContainer(
+              duration: Duration(milliseconds: 200 + i * 12),
+              curve: Curves.easeOutCubic,
+              width: height,
+              height: height,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: i < lit ? Palette.accent : Palette.raised),
             ),
-          ],
         ],
       ),
     );
@@ -200,11 +200,8 @@ class IconTile extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          color: heat ? Palette.heatTile : Palette.raised,
-          borderRadius: BorderRadius.circular(size * 0.3),
-        ),
-        child: Icon(icon, size: size * 0.55, color: heat ? Palette.heat : Palette.text),
+        decoration: BoxDecoration(color: heat ? Palette.heatTile : Palette.raised, shape: BoxShape.circle),
+        child: Icon(icon, size: size * 0.5, color: heat ? Palette.heat : Palette.text),
       ),
     );
   }
@@ -217,4 +214,24 @@ class InsetDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Divider(height: 1, indent: indent);
+}
+
+/// Faint dot-matrix backdrop behind the hero number.
+class DotGrid extends CustomPainter {
+  const DotGrid();
+
+  static const _gap = 14.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = const Color(0xFF1E1E1E);
+    for (var y = _gap / 2; y < size.height; y += _gap) {
+      for (var x = _gap / 2; x < size.width; x += _gap) {
+        canvas.drawCircle(Offset(x, y), 1.2, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(DotGrid oldDelegate) => false;
 }

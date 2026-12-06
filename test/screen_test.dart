@@ -5,6 +5,7 @@ import 'package:origin_tweaks/main.dart';
 import 'package:origin_tweaks/screens/home_screen.dart';
 import 'package:origin_tweaks/screens/profiles_screen.dart';
 import 'package:origin_tweaks/screens/setup_screen.dart';
+import 'package:origin_tweaks/screens/widgets_screen.dart';
 import 'package:origin_tweaks/widgets/onboarding_card.dart';
 import 'package:origin_tweaks/widgets/tool_list.dart';
 
@@ -171,7 +172,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chrome'), findsOneWidget);
       expect(find.text('Wuthering Waves'), findsNothing);
-      expect(find.text('90 FPS'), findsOneWidget);
+      expect(find.text('90'), findsOneWidget);
       await tester.ensureVisible(find.text('ทุกแอป'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('ทุกแอป'));
@@ -325,13 +326,25 @@ void main() {
         await tester.scrollUntilVisible(find.text('PUBG MOBILE'), 200, scrollable: profileScroll);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.text(l.navSetup));
+        await tester.tap(find.text(l.navWidgets).last);
+        await tester.pumpAndSettle();
+        expect(find.byType(WidgetsScreen).hitTestable(), findsOneWidget);
+        final widgetsScroll = find.descendant(of: find.byType(WidgetsScreen), matching: find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(find.text(l.widgetsFontNote), 300, scrollable: widgetsScroll);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.text(l.navFrameGen).last);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.byTooltip(l.navSetup), -300, scrollable: homeScroll);
+        await tester.ensureVisible(find.byTooltip(l.navSetup));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(l.navSetup));
         await tester.pumpAndSettle();
         final setupScroll = find.descendant(of: find.byType(SetupScreen), matching: find.byType(Scrollable)).first;
         await tester.scrollUntilVisible(find.text(l.setupLimitsTitle), 300, scrollable: setupScroll);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.text(l.navFrameGen));
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen).hitTestable(), findsOneWidget);
       });

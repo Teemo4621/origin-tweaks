@@ -71,6 +71,130 @@
                 android:value="Applies a per-game frame interpolation preset while that game is in the foreground" />
         </service>
 
+        <service
+            android:name=".AutomationService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs user automations when a charger, headphones or a game controller connects" />
+        </service>
+
+        <service
+            android:name=".IslandService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows an always-on status pill and ringer/charging alerts in the vivo OriginIsland" />
+        </service>
+
+        <receiver
+            android:name=".SplitClockWidget"
+            android:exported="false"
+            android:label="@string/widget_clock_split_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_split" />
+        </receiver>
+
+        <receiver
+            android:name=".DigitalClockWidget"
+            android:exported="false"
+            android:label="@string/widget_clock_digital_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_digital" />
+        </receiver>
+
+        <receiver
+            android:name=".AnalogClockWidget"
+            android:exported="false"
+            android:label="@string/widget_clock_analog_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_analog" />
+        </receiver>
+
+        <receiver
+            android:name=".StackClockWidget"
+            android:exported="false"
+            android:label="@string/widget_clock_stack_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_stack" />
+        </receiver>
+
+        <receiver
+            android:name=".CalendarClockWidget"
+            android:exported="false"
+            android:label="@string/widget_clock_calendar_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_calendar" />
+        </receiver>
+
+        <receiver
+            android:name=".BatteryWidget"
+            android:exported="false"
+            android:label="@string/widget_battery_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_battery" />
+        </receiver>
+
+        <receiver
+            android:name=".MusicWidget"
+            android:exported="false"
+            android:label="@string/widget_music_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_music" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetRefreshReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".WidgetPinnedReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".MediaControlReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".WidgetTicker"
+            android:exported="true"
+            android:label="@string/widget_ticker_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".UpdateInstallReceiver"
             android:exported="false" />
