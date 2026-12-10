@@ -58,7 +58,33 @@ class ShellUserService : IShellService.Stub() {
         return run(AM, "start", "-n", component) != null
     }
 
-    override fun setDnd(on: Boolean): Boolean = run(CMD, "notification", "set_dnd", if (on) "on" else "off") != null
+    override fun setSwitch(what: String?, on: Boolean): Boolean {
+        val command = SWITCHES[what]?.invoke(on) ?: return false
+        return run(*command) != null
+    }
+
+    override fun setBrightness(percent: Int): Boolean {
+        if (percent !in 0..100) return false
+        return run(CMD, "display", "set-brightness", percent.toString(), "--unit", "percentage") != null
+    }
+
+    override fun getBrightness(): Int =
+        run(CMD, "display", "get-brightness", "--unit", "percentage")?.toFloatOrNull()?.let { Math.round(it) } ?: -1
+
+    override fun forceStop(packageName: String?): Boolean {
+        if (!isValidPackage(packageName)) return false
+        return run(AM, "force-stop", packageName!!) != null
+    }
+
+    override fun setVolume(stream: Int, index: Int): Boolean {
+        if (stream !in 0..10 || index !in 0..100) return false
+        return run(CMD, "audio", "set-volume", stream.toString(), index.toString()) != null
+    }
+
+    override fun wifiSsid(): String? = run(CMD, "wifi", "status")?.let(::parseSsid)
+
+    override fun wifiNetworks(): List<String> = run(CMD, "wifi", "list-networks")?.let(::parseNetworks).orEmpty()
+
 
     override fun setFixedPerformance(enabled: Boolean): String? =
         run(CMD, "power", "set-fixed-performance-mode-enabled", enabled.toString())
@@ -91,5 +117,24 @@ class ShellUserService : IShellService.Stub() {
         private val PACKAGE_PATTERN = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
 
         fun isValidPackage(name: String?): Boolean = name != null && PACKAGE_PATTERN.matches(name)
+
+        /** The only system switches the app may flip; nothing else reaches the shell. */
+        val SWITCHES: Map<String, (Boolean) -> Array<String>> = mapOf(
+            "wifi" to { on -> arrayOf(CMD, "wifi", "set-wifi-enabled", if (on) "enabled" else "disabled") },
+            "bluetooth" to { on -> arrayOf(CMD, "bluetooth_manager", if (on) "enable" else "disable") },
+            "data" to { on -> arrayOf("/system/bin/svc", "data", if (on) "enable" else "disable") },
+            "airplane" to { on -> arrayOf(CMD, "connectivity", "airplane-mode", if (on) "enable" else "disable") },
+            "darkMode" to { on -> arrayOf(CMD, "uimode", "night", if (on) "yes" else "no") },
+            "batterySaver" to { on -> arrayOf(CMD, "power", "set-mode", if (on) "1" else "0") },
+            "dnd" to { on -> arrayOf(CMD, "notification", "set_dnd", if (on) "priority" else "off") },
+        )
+
+        private val SSID_PATTERN = Regex("""connected to "(.*)"""")
+        private val NETWORK_ROW = Regex("""^\d+\s+(.+?)\s{2,}\S.*$""")
+
+        fun parseSsid(status: String): String? = SSID_PATTERN.find(status)?.groupValues?.get(1)?.ifEmpty { null }
+
+        fun parseNetworks(table: String): List<String> =
+            table.lines().mapNotNull { NETWORK_ROW.find(it.trim())?.groupValues?.get(1) }.distinct()
     }
 }

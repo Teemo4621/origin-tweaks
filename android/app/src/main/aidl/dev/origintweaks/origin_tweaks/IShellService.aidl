@@ -17,5 +17,20 @@ interface IShellService {
 
     boolean startActivity(String component) = 7;
 
-    boolean setDnd(boolean on) = 8;
+    /** [what] is one of the fixed switches in ShellUserService.SWITCHES. */
+    boolean setSwitch(String what, boolean on) = 8;
+
+    boolean setBrightness(int percent) = 9;
+
+    /** Brightness slider position in percent, or -1. */
+    int getBrightness() = 10;
+
+    boolean forceStop(String packageName) = 11;
+
+    /** SSID of the connected Wi-Fi network, or null. */
+    String wifiSsid() = 12;
+
+    List<String> wifiNetworks() = 13;
+
+    boolean setVolume(int stream, int index) = 14;
 }

@@ -374,13 +374,13 @@
   "autoAddAction": "Add action",
   "autoChooseTrigger": "When should it run?",
   "autoChooseApp": "Choose an app",
-  "autoNeedsApp": "Tap to choose an app",
+  "autoNeedsApp": "Tap to choose",
   "autoSearchApps": "Search apps",
-  "autoIncomplete": "Add at least one action and pick every app to save.",
-  "autoTriggerHeadphones": "Bluetooth headphones connect",
+  "autoIncomplete": "Add at least one step and fill in everything marked before saving",
+  "autoTriggerHeadphones": "Headphones connect",
   "autoTriggerGamepad": "A controller connects",
-  "autoTriggerCharger": "The charger is plugged in",
-  "autoTriggerApp": "An app opens",
+  "autoTriggerCharger": "Plug in the charger",
+  "autoTriggerApp": "Open an app",
   "autoTriggerAppNamed": "{app} opens",
   "@autoTriggerAppNamed": {
     "placeholders": {
@@ -406,5 +406,148 @@
   "autoTurnOff": "Turn off",
   "autoTemplateGame": "Game time",
   "autoTemplateMusic": "Music on the go",
-  "autoTemplateQuiet": "Quiet while charging"
+  "autoTemplateQuiet": "Bedtime",
+  "autoTriggerBluetooth": "A Bluetooth device connects",
+  "autoTriggerWifi": "Join Wi-Fi",
+  "autoTriggerTime": "At a time of day",
+  "autoTriggerBattery": "Battery runs low",
+  "autoTriggerUnlock": "Unlock the phone",
+  "autoEndHeadphones": "Headphones disconnect",
+  "autoEndGamepad": "The controller disconnects",
+  "autoEndCharger": "Unplug the charger",
+  "autoEndApp": "Leave an app",
+  "autoEndBluetooth": "A Bluetooth device disconnects",
+  "autoEndWifi": "Leave Wi-Fi",
+  "autoEndAppNamed": "Leave {app}",
+  "@autoEndAppNamed": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBluetoothOn": "{device} connects",
+  "@autoBluetoothOn": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBluetoothOff": "{device} disconnects",
+  "@autoBluetoothOff": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "autoWifiOn": "Join {network}",
+  "@autoWifiOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "autoWifiOff": "Leave {network}",
+  "@autoWifiOff": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTimeAt": "It's {time}",
+  "@autoTimeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBatteryAt": "Battery drops to {percent}%",
+  "@autoBatteryAt": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "autoChooseDevice": "Choose a device",
+  "autoNoDevices": "No paired devices, or Bluetooth access was refused",
+  "autoChooseWifi": "Choose a network",
+  "autoAnyWifi": "Any Wi-Fi",
+  "autoNoWifi": "Couldn't read saved networks. Shizuku has to be running.",
+  "autoBatteryBelow": "When the battery drops to",
+  "autoOnlyWhen": "Only when",
+  "autoDays": "Days",
+  "autoEveryDay": "Every day",
+  "autoTimeWindow": "Between certain hours",
+  "autoWindowFrom": "From",
+  "autoWindowTo": "Until",
+  "autoOnlyCharging": "While charging",
+  "autoRevert": "Undo when it ends",
+  "autoRevertHint": "Changed settings go back on: {end}",
+  "@autoRevertHint": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActionCloseApp": "Force close an app",
+  "autoActionCloseAppNamed": "Force close {app}",
+  "@autoActionCloseAppNamed": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActionWifi": "Wi-Fi",
+  "autoActionBluetooth": "Bluetooth",
+  "autoActionData": "Mobile data",
+  "autoActionAirplane": "Airplane mode",
+  "autoActionDarkMode": "Dark mode",
+  "autoActionBatterySaver": "Battery saver",
+  "autoActionFlashlight": "Flashlight",
+  "autoActionBrightness": "Brightness",
+  "autoActionMediaVolume": "Media volume",
+  "autoActionRingVolume": "Ring volume",
+  "autoActionRinger": "Sound mode",
+  "autoActionScreenTimeout": "Screen timeout",
+  "autoActionFps": "Frame gen",
+  "autoActionMedia": "Music control",
+  "autoActionWait": "Wait",
+  "autoRingerSilent": "Silent",
+  "autoRingerVibrate": "Vibrate",
+  "autoRingerNormal": "Sound",
+  "autoMediaPlayPause": "Play/pause",
+  "autoMediaNext": "Next track",
+  "autoMediaPrevious": "Previous track",
+  "autoSeconds": "{count} s",
+  "@autoSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoMinutes": "{count} min",
+  "@autoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoGroupApps": "Apps & music",
+  "autoGroupConnections": "Connections",
+  "autoGroupScreen": "Screen",
+  "autoGroupSound": "Sound",
+  "autoGroupDevice": "Device",
+  "autoNeedsShizuku": "Needs Shizuku running",
+  "autoTemplateSaver": "Low battery saver",
+  "autoMoveUp": "Move up"
 }

@@ -206,6 +206,15 @@ class NativeBridge {
   static Future<void> setAutomations(List<Automation> all) =>
       _channel.invokeMethod('setAutomations', {'json': Automation.encodeAll(all)});
 
+  /// Paired Bluetooth devices; null when the user refused Bluetooth access.
+  static Future<List<({String address, String name})>?> bluetoothDevices() async {
+    final raw = await _channel.invokeListMethod<Map<Object?, Object?>>('bluetoothDevices');
+    return raw?.map((m) => (address: m['address'] as String, name: m['name'] as String? ?? '')).toList();
+  }
+
+  /// Saved Wi-Fi networks, read through Shizuku; empty when it isn't running.
+  static Future<List<String>> wifiNetworks() async => await _channel.invokeListMethod<String>('wifiNetworks') ?? const [];
+
   static Future<bool> widgetAccess() async => await _channel.invokeMethod<bool>('widgetAccess') ?? false;
 
   /// Grants the widget ticker its notification access through Shizuku.

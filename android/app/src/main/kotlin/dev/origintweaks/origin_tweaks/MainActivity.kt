@@ -1,8 +1,10 @@
 package dev.origintweaks.origin_tweaks
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.bluetooth.BluetoothManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -26,6 +28,7 @@ class MainActivity : FlutterActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val store by lazy { ProfileStore(this) }
+    private var pendingBluetooth: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -133,6 +136,16 @@ class MainActivity : FlutterActivity() {
                 AutomationService.sync(this)
                 result.success(true)
             }
+            "bluetoothDevices" -> {
+                if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                    result.success(bondedDevices())
+                } else {
+                    pendingBluetooth?.success(null)
+                    pendingBluetooth = result
+                    requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), BLUETOOTH_REQUEST_CODE)
+                }
+            }
+            "wifiNetworks" -> ShizukuBridge.wifiNetworks { result.success(it) }
             "widgetAccess" -> result.success(WidgetTicker.isGranted(this))
             "grantWidgetAccess" -> ShizukuBridge.grantWidgetTicker { granted ->
                 if (granted) WidgetViews.updateAll(this)
@@ -250,6 +263,22 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /** Paired devices as {address, name}; null when Bluetooth access was refused. */
+    @SuppressLint("MissingPermission")
+    private fun bondedDevices(): List<Map<String, String>>? = runCatching {
+        getSystemService(BluetoothManager::class.java).adapter?.bondedDevices.orEmpty()
+            .map { mapOf("address" to it.address, "name" to (it.name ?: it.address)) }
+            .sortedBy { it["name"] }
+    }.getOrNull()
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != BLUETOOTH_REQUEST_CODE) return
+        val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        pendingBluetooth?.success(if (granted) bondedDevices() else null)
+        pendingBluetooth = null
+    }
+
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -272,6 +301,7 @@ class MainActivity : FlutterActivity() {
         private const val CHANNEL = "origin_tweaks/native"
         private const val ICON_SIZE = 96
         private const val NOTIFICATION_REQUEST_CODE = 1001
+        private const val BLUETOOTH_REQUEST_CODE = 1002
         private const val RELEASES_PAGE = "https://github.com/Teemo4621/origin-tweaks/releases"
     }
 }

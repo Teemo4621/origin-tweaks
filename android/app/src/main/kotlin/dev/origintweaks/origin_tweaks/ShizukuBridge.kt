@@ -12,7 +12,10 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.util.Log
 import rikka.shizuku.Shizuku
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 object ShizukuBridge {
     enum class State(val id: String) {
@@ -196,7 +199,22 @@ object ShizukuBridge {
     /** Starts an activity as the shell, which may launch from the background. */
     fun startActivity(component: String, onDone: (Boolean) -> Unit) = callBoolean(onDone) { it.startActivity(component) }
 
-    fun setDnd(on: Boolean) = callBoolean({}) { it.setDnd(on) }
+    /** Runs [call] on the shell and waits for it; for worker threads only, never the main thread. */
+    fun <T> blocking(default: T, call: (IShellService) -> T): T {
+        val result = AtomicReference(default)
+        val done = CountDownLatch(1)
+        use { shell ->
+            if (shell != null) runCatching { call(shell) }.onSuccess { result.set(it) }
+            done.countDown()
+        }
+        done.await(15, TimeUnit.SECONDS)
+        return result.get()
+    }
+
+    fun wifiNetworks(onDone: (List<String>) -> Unit) = use { shell ->
+        val list = runCatching { shell?.wifiNetworks() }.getOrNull().orEmpty()
+        mainHandler.post { onDone(list) }
+    }
 
     private fun callBoolean(onDone: (Boolean) -> Unit, call: (IShellService) -> Boolean) {
         use { shell ->
@@ -245,7 +263,7 @@ object ShizukuBridge {
             .daemon(false)
             .processNameSuffix("shell")
             .debuggable(debuggable)
-            .version(8)
+            .version(12)
     }
 
     private fun isShizukuInstalled(): Boolean = try {

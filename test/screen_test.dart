@@ -91,7 +91,7 @@ void main() {
     testWidgets('toggling a tool calls setTweak and confirms with its name', (tester) async {
       final native = FakeNative(tester, handlers: {'setTweak': (_) => 0});
       await _pumpHome(tester);
-      await tester.tap(find.byType(Switch).first);
+      await tester.tap(find.descendant(of: find.byType(ToolList), matching: find.byType(Switch)).first);
       await tester.pumpAndSettle();
       expect(native.called('setTweak').single.arguments, {'id': 'hawkeye', 'enabled': true});
       expect(find.text('เปิดภาพคมชัด Hawk-eyeแล้ว'), findsOneWidget);

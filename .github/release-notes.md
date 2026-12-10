@@ -5,17 +5,15 @@
 
 ## มีอะไรใหม่ / What's new
 
-- **หน้าตาใหม่ทั้งแอป** ธีมมืด ตัวเลข FPS ใหญ่ เลือก FPS ได้ในแตะเดียว หน้ารายเกมมีตัวกรอง · **New look**: dark instrument-panel UI, one-tap FPS selector, filters on the per-game screen
-- **เครื่องมือทดลอง** ภาพคมชัด Hawk-eye, สัมผัสไวสูงสุด และ Monster+ แตะเพื่อดูค่าจริงในเครื่อง · **Experimental tools**: Hawk-eye display, max touch response and Monster+, with live device values
-- **ปุ่ม Monster+ ใน panel** · **Monster+ Quick Settings tile**
-- **เตือนเมื่อเครื่องร้อน** ใช้สถานะความร้อนจากระบบ · **Heat warning** from the system thermal status
-- ไอคอนแอปพื้นหลังใหม่ให้เข้ากับธีม · New icon background to match the theme
+- **หน้าตาใหม่แบบ dot-matrix ขาวดำ** · **New monochrome dot-matrix look**
+- **แท็บ Island, Widgets และ Automation** · **Island, Widgets and Automation tabs**
+- **Automation เพิ่มทริกเกอร์** หูฟัง, ที่ชาร์จ, เปิดแอป, Bluetooth, Wi-Fi, เวลา, แบตต่ำ, ปลดล็อก พร้อมเงื่อนไขสิ้นสุดและแม่แบบ · **More automation triggers**: headphones, charger, app, Bluetooth, Wi-Fi, time, low battery, unlock, with end conditions and templates
+- **Automation สั่งงานเพิ่ม** Wi-Fi, Bluetooth, ข้อมูลมือถือ, โหมดเครื่องบิน, โหมดมืด, ประหยัดแบต, ห้ามรบกวน, ความสว่าง, เสียง, ปิดแอป (ผ่าน Shizuku) · **More automation actions** through Shizuku
+- Profile รายเกมจับการเปิดเกมได้แม่นขึ้นบน OriginOS · Per-game profiles catch game launches more reliably on OriginOS
+- ค่า FPS ใช้แบบเดิม (48 → 144, 60 → 120, 45 → 90) · Frame generation keeps the original values (48 → 144, 60 → 120, 45 → 90)
 
-> [!IMPORTANT]
-> ตัวช่วย (Helper) อัปเป็นเวอร์ชัน 4 หลังอัปเดตให้เปิด Shizuku แล้วกด **ตั้งค่าอัตโนมัติ** อีกครั้ง · The helper is now version 4: run **Auto setup** again with Shizuku after updating.
-
-> [!WARNING]
-> Monster+ เป็นการทดลอง เครื่องนี้ไม่รองรับ Monster+ จริง และอาจทำให้เครื่องร้อนจนระบบลดรอบจอ · Monster+ is experimental, not the real mode, and can make the phone hot enough to cap the refresh rate.
+> [!NOTE]
+> Automation ที่ใช้ Bluetooth จะขอสิทธิ์ Nearby devices ครั้งแรก · Bluetooth automations ask for the Nearby devices permission the first time.
 
 ## ติดตั้ง
 

@@ -103,7 +103,8 @@ class ProfileService : Service() {
     private fun checkForeground() {
         if (!ForegroundApp.hasUsageAccess(this)) return
         val now = System.currentTimeMillis()
-        val events = usageStats.queryEvents(lastQueryTime, now)
+        // OriginOS can publish a resume event seconds after its timestamp, so re-read a short overlap.
+        val events = usageStats.queryEvents(lastQueryTime - LATE_EVENT_MS, now)
         lastQueryTime = now
         var latest: String? = null
         val event = UsageEvents.Event()
@@ -216,6 +217,7 @@ class ProfileService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val POLL_INTERVAL_MS = 1000L
         private const val INITIAL_LOOKBACK_MS = 60_000L
+        private const val LATE_EVENT_MS = 10_000L
         private const val APPLY_DELAY_MS = 1500L
         private const val VERIFY_DELAY_MS = 500L
         private const val LATE_VERIFY_DELAY_MS = 5000L
